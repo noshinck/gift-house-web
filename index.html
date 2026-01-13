@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIFT HOUSE | Minimal Red</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            red: '#A4161A',      /* Deep, rich red */
+                            brightRed: '#E5383B', /* Hover red */
+                            white: '#FFFFFF',
+                            offWhite: '#FAFAFA',
+                            black: '#0B090A'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Inter"', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'arch': '150px 150px 0 0',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html { scroll-behavior: smooth; }
+        body { background-color: #FAFAFA; overflow-x: hidden; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #FFFFFF; }
+        ::-webkit-scrollbar-thumb { background: #A4161A; border-radius: 3px; }
+
+        /* Loader */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #A4161A; z-index: 9999;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* Arch Shape Utility */
+        .arch-img {
+            border-radius: 50% 50% 0 0;
+            overflow: hidden;
+            transform: translateZ(0); /* Fix for Safari border-radius overflow */
+        }
+        
+        /* Text Selection Color */
+        ::selection {
+            background: #A4161A;
+            color: white;
+        }
+
+        /* Markdown Styles for AI Response */
+        .prose strong { color: #A4161A; font-weight: 600; }
+        .prose ul { list-style-type: disc; padding-left: 1.5em; margin-bottom: 1em; }
+        .prose p { margin-bottom: 0.8em; }
+    </style>
+</head>
+<body class="text-brand-black font-sans antialiased selection:bg-brand-red selection:text-white">
+
+    <!-- Preloader -->
+    <div id="loader">
+        <h1 class="text-5xl md:text-7xl font-serif text-white italic opacity-0" id="loader-text">Gift House.</h1>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 px-6 py-6 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <!-- Logo -->
+            <a href="#" class="text-2xl font-serif font-bold text-white tracking-tight relative group drop-shadow-md">
+                GIFT HOUSE
+                <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-white transition-all duration-300 group-hover:w-full"></span>
+            </a>
+            
+            <!-- Desktop Links -->
+            <div class="hidden md:flex gap-10 text-sm font-medium text-white/90 items-center drop-shadow-md">
+                <a href="#collections" class="hover:text-brand-brightRed transition-colors">Collections</a>
+                <a href="#about" class="hover:text-brand-brightRed transition-colors">Philosophy</a>
+                <a href="#bestsellers" class="hover:text-brand-brightRed transition-colors">Shop</a>
+                <!-- AI Feature Link -->
+                <button onclick="openAIModal()" class="flex items-center gap-2 text-white font-semibold hover:text-brand-brightRed transition-colors bg-white/10 px-4 py-2 rounded-full backdrop-blur-md border border-white/20">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i> AI Assistant
+                </button>
+            </div>
+
+            <!-- Icons -->
+            <div class="flex items-center gap-6 text-white drop-shadow-md">
+                <button class="hover:text-brand-brightRed transition-colors"><i data-lucide="search" class="w-5 h-5"></i></button>
+                <button class="hover:text-brand-brightRed transition-colors relative">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    <span class="absolute -top-1 -right-2 bg-brand-red text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">2</span>
+                </button>
+                <button class="md:hidden hover:text-brand-brightRed"><i data-lucide="menu" class="w-6 h-6"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Floating AI Button (Mobile/Desktop) -->
+    <button onclick="openAIModal()" class="fixed bottom-8 right-8 z-40 bg-brand-red text-white p-4 rounded-full shadow-2xl hover:scale-110 transition-transform duration-300 group">
+        <i data-lucide="sparkles" class="w-6 h-6"></i>
+        <span class="absolute right-full mr-4 top-1/2 -translate-y-1/2 bg-white text-brand-black text-xs font-bold px-3 py-1 rounded shadow-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+            Ask AI Concierge
+        </span>
+    </button>
+
+    <!-- AI Modal -->
+    <div id="ai-modal" class="fixed inset-0 z-[100] hidden">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity opacity-0" id="ai-backdrop" onclick="closeAIModal()"></div>
+        
+        <!-- Modal Content -->
+        <div class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+            <div id="ai-panel" class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden pointer-events-auto transform scale-95 opacity-0 transition-all duration-300 flex flex-col max-h-[90vh]">
+                
+                <!-- Header -->
+                <div class="bg-brand-red p-6 text-white flex justify-between items-start relative overflow-hidden">
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i data-lucide="sparkles" class="w-5 h-5 text-yellow-300"></i>
+                            <span class="text-xs uppercase tracking-widest font-bold text-white/80">Gift House Intelligence</span>
+                        </div>
+                        <h3 class="text-3xl font-serif">Concierge & Writer</h3>
+                    </div>
+                    <button onclick="closeAIModal()" class="text-white/70 hover:text-white relative z-10">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                    <!-- Decor -->
+                    <div class="absolute -right-10 -top-10 w-40 h-40 bg-white/10 rounded-full blur-2xl"></div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex border-b border-gray-100">
+                    <button onclick="switchTab('finder')" id="tab-finder" class="flex-1 py-4 text-sm font-bold uppercase tracking-wide text-brand-red border-b-2 border-brand-red bg-brand-offWhite transition-colors">
+                        Find a Gift
+                    </button>
+                    <button onclick="switchTab('writer')" id="tab-writer" class="flex-1 py-4 text-sm font-bold uppercase tracking-wide text-gray-400 border-b-2 border-transparent hover:text-brand-red transition-colors">
+                        Write a Note
+                    </button>
+                </div>
+
+                <!-- Body Scroll Area -->
+                <div class="p-8 overflow-y-auto flex-1">
+                    
+                    <!-- FINDER TAB -->
+                    <div id="view-finder" class="space-y-6">
+                        <p class="text-gray-500 font-light text-center">Tell us about the recipient, and our AI will curate the perfect Red & White collection items.</p>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs uppercase font-bold text-gray-400 mb-1">Who is this for?</label>
+                                <input type="text" id="finder-who" placeholder="e.g. My minimalistic sister, a coffee lover" class="w-full border border-gray-200 p-3 rounded focus:outline-none focus:border-brand-red focus:ring-1 focus:ring-brand-red transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs uppercase font-bold text-gray-400 mb-1">What is the occasion?</label>
+                                <input type="text" id="finder-occasion" placeholder="e.g. Housewarming, Birthday, Just because" class="w-full border border-gray-200 p-3 rounded focus:outline-none focus:border-brand-red focus:ring-1 focus:ring-brand-red transition-all">
+                            </div>
+                            <button onclick="generateGiftIdeas()" id="btn-finder" class="w-full bg-brand-black text-white py-4 font-bold uppercase tracking-widest hover:bg-brand-red transition-colors flex justify-center items-center gap-2">
+                                <span>Curate Gifts</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <!-- Results Area -->
+                        <div id="result-finder" class="hidden mt-6 p-6 bg-brand-offWhite rounded-xl border border-gray-100 prose text-sm text-gray-600">
+                            <!-- AI Content Goes Here -->
+                        </div>
+                    </div>
+
+                    <!-- WRITER TAB -->
+                    <div id="view-writer" class="space-y-6 hidden">
+                        <p class="text-gray-500 font-light text-center">Struggling with words? Let AI draft a heartfelt note to accompany your gift.</p>
+                        
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs uppercase font-bold text-gray-400 mb-1">Recipient Name</label>
+                                    <input type="text" id="writer-name" placeholder="e.g. Sarah" class="w-full border border-gray-200 p-3 rounded focus:outline-none focus:border-brand-red focus:ring-1 focus:ring-brand-red transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-xs uppercase font-bold text-gray-400 mb-1">Tone</label>
+                                    <select id="writer-tone" class="w-full border border-gray-200 p-3 rounded focus:outline-none focus:border-brand-red focus:ring-1 focus:ring-brand-red bg-white">
+                                        <option value="warm and sentimental">Warm & Sentimental</option>
+                                        <option value="short and sweet">Short & Sweet</option>
+                                        <option value="witty and fun">Witty & Fun</option>
+                                        <option value="formal and elegant">Formal & Elegant</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs uppercase font-bold text-gray-400 mb-1">Gift Item (Optional)</label>
+                                <input type="text" id="writer-item" placeholder="e.g. A red velvet journal" class="w-full border border-gray-200 p-3 rounded focus:outline-none focus:border-brand-red focus:ring-1 focus:ring-brand-red transition-all">
+                            </div>
+                            <button onclick="generateNote()" id="btn-writer" class="w-full bg-brand-black text-white py-4 font-bold uppercase tracking-widest hover:bg-brand-red transition-colors flex justify-center items-center gap-2">
+                                <span>Draft Note</span>
+                                <i data-lucide="pen-tool" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <!-- Results Area -->
+                        <div id="result-writer" class="hidden mt-6 relative">
+                            <div class="bg-[#Fdf6f6] p-8 shadow-sm border border-brand-red/10 rounded-sm relative">
+                                <i data-lucide="quote" class="w-8 h-8 text-brand-red/20 absolute top-4 left-4"></i>
+                                <div id="writer-content" class="font-serif text-xl text-brand-black italic leading-relaxed text-center p-4">
+                                    <!-- AI Content -->
+                                </div>
+                                <div class="flex justify-center mt-4">
+                                    <button onclick="copyNote()" class="text-xs text-brand-red uppercase font-bold tracking-widest hover:text-black transition-colors flex items-center gap-1">
+                                        <i data-lucide="copy" class="w-3 h-3"></i> Copy to Clipboard
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section (Full Screen) -->
+    <header class="relative w-full h-screen flex items-center justify-center overflow-hidden">
+        
+        <!-- Background Image -->
+        <div class="absolute inset-0 z-0">
+             <img 
+                src="https://i.postimg.cc/B642T0nB/Screenshot-2026-01-13-at-10-12-49-PM.png" 
+                onerror="this.src='https://instasize.com/p/bde0b5ed1c190c9b1bc766dd8eb5154e407ca1ed4945b3a6bfa2655d26fccc09'"
+                alt="Red Gift Aesthetic" 
+                class="w-full h-full object-cover"
+            >
+            <!-- Overlay -->
+            <div class="absolute inset-0 bg-black/20"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/30"></div>
+        </div>
+
+        <!-- Content -->
+        <div class="relative z-10 text-center max-w-4xl mx-auto px-6 pt-20">
+            <p class="text-white uppercase tracking-[0.3em] text-sm font-semibold mb-6 hero-anim drop-shadow-md">Est. 2024</p>
+            <h1 class="text-6xl md:text-8xl lg:text-9xl font-serif font-medium leading-[0.9] mb-8 text-white hero-anim drop-shadow-lg">
+                The Art of <br> <span class="italic font-light">Simple Giving</span>
+            </h1>
+            <p class="text-white/90 max-w-lg mx-auto mb-12 hero-anim font-light text-lg leading-relaxed drop-shadow-md">
+                Minimalist treasures for maximum joy. Curated red & white collections for the modern aesthetic.
+            </p>
+            
+            <div class="hero-anim flex flex-col md:flex-row gap-4 justify-center">
+                <button onclick="openAIModal()" class="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-white text-brand-red overflow-hidden rounded-full transition-all hover:bg-brand-offWhite shadow-lg hover:shadow-xl min-w-[200px]">
+                    <i data-lucide="sparkles" class="w-4 h-4 relative z-10"></i>
+                    <span class="text-sm uppercase tracking-widest font-bold relative z-10">AI Concierge</span>
+                </button>
+                 <a href="#bestsellers" class="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-brand-red/90 backdrop-blur-sm text-white overflow-hidden rounded-full transition-all hover:bg-brand-red shadow-lg hover:shadow-xl min-w-[200px] border border-white/20">
+                    <span class="text-sm uppercase tracking-widest font-bold relative z-10">Shop Collection</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Collections (Arches) -->
+    <section id="collections" class="py-32 px-6 bg-brand-offWhite">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-20">
+                <h3 class="text-4xl md:text-5xl font-serif text-brand-black">Curated <span class="italic text-brand-red">Sets</span></h3>
+                <p class="text-gray-500 max-w-xs text-sm mt-4 md:mt-0">Hand-picked categories designed to bring warmth to any space.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <!-- Category 1 -->
+                <div class="group cursor-pointer">
+                    <div class="relative aspect-[3/4] arch-img mb-6 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=1932&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-brand-red/0 group-hover:bg-brand-red/20 transition-colors duration-300"></div>
+                    </div>
+                    <div class="text-center">
+                        <h4 class="font-serif text-2xl mb-1 group-hover:text-brand-red transition-colors">Home</h4>
+                        <span class="text-xs uppercase tracking-widest text-gray-400">Ceramics & Decor</span>
+                    </div>
+                </div>
+
+                <!-- Category 2 (Offset) -->
+                <div class="group cursor-pointer md:-mt-16">
+                    <div class="relative aspect-[3/4] arch-img mb-6 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1596462502278-27bfdd403cc2?q=80&w=1974&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-brand-red/0 group-hover:bg-brand-red/20 transition-colors duration-300"></div>
+                    </div>
+                    <div class="text-center">
+                        <h4 class="font-serif text-2xl mb-1 group-hover:text-brand-red transition-colors">Scent</h4>
+                        <span class="text-xs uppercase tracking-widest text-gray-400">Candles & Diffusers</span>
+                    </div>
+                </div>
+
+                <!-- Category 3 -->
+                <div class="group cursor-pointer">
+                    <div class="relative aspect-[3/4] arch-img mb-6 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1628149455678-16f37bc392f4?q=80&w=1962&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-brand-red/0 group-hover:bg-brand-red/20 transition-colors duration-300"></div>
+                    </div>
+                    <div class="text-center">
+                        <h4 class="font-serif text-2xl mb-1 group-hover:text-brand-red transition-colors">Paper</h4>
+                        <span class="text-xs uppercase tracking-widest text-gray-400">Journals & Wrap</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Split Banner Section -->
+    <section id="about" class="bg-brand-red text-white overflow-hidden">
+        <div class="flex flex-col md:flex-row min-h-[600px]">
+            <!-- Text Side -->
+            <div class="w-full md:w-1/2 p-12 md:p-24 flex flex-col justify-center">
+                <i data-lucide="gift" class="w-12 h-12 mb-8 text-white/80"></i>
+                <h2 class="text-4xl md:text-6xl font-serif mb-8 leading-tight">Wrapped in <br><span class="italic text-brand-black">Passion</span></h2>
+                <p class="text-white/80 leading-relaxed mb-8 max-w-md font-light text-lg">
+                    Red represents love, warmth, and joy. Our signature packaging combines sustainable materials with our iconic crimson ribbon.
+                </p>
+                <a href="#" class="inline-block border-b border-white pb-1 w-max text-sm uppercase tracking-widest hover:text-brand-black hover:border-brand-black transition-colors">Read Our Story</a>
+            </div>
+            
+            <!-- Image Side -->
+            <div class="w-full md:w-1/2 relative bg-white">
+                <img src="https://images.unsplash.com/photo-1512909006721-3d6018887383?q=80&w=2070&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover">
+            </div>
+        </div>
+    </section>
+
+    <!-- Minimal Product Grid -->
+    <section id="bestsellers" class="py-32 px-6 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-24">
+                <span class="text-brand-red uppercase tracking-[0.2em] text-xs font-bold">Selection</span>
+                <h2 class="text-4xl md:text-5xl font-serif mt-4">Red & White Favorites</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-16">
+                <!-- Product 1 -->
+                <div class="group product-item">
+                    <div class="bg-brand-offWhite p-8 mb-6 relative overflow-hidden rounded-t-[100px]">
+                        <img src="https://images.unsplash.com/photo-1612196808214-b7e239e5f6b7?q=80&w=1974&auto=format&fit=crop" class="w-full h-64 object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-500">
+                        <button class="absolute top-4 right-4 bg-white p-2 rounded-full shadow-sm hover:text-brand-red hover:shadow-md transition-all opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="font-serif text-xl mb-1">Crimson Vase</h3>
+                        <p class="text-brand-red font-medium">$42.00</p>
+                    </div>
+                </div>
+
+                <!-- Product 2 -->
+                <div class="group product-item">
+                    <div class="bg-brand-offWhite p-8 mb-6 relative overflow-hidden rounded-t-[100px]">
+                        <img src="https://images.unsplash.com/photo-1608248597279-f99d160bfbc8?q=80&w=1974&auto=format&fit=crop" class="w-full h-64 object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-500">
+                         <button class="absolute top-4 right-4 bg-white p-2 rounded-full shadow-sm hover:text-brand-red hover:shadow-md transition-all opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="font-serif text-xl mb-1">Winter Candle</h3>
+                        <p class="text-brand-red font-medium">$28.00</p>
+                    </div>
+                </div>
+
+                <!-- Product 3 -->
+                <div class="group product-item">
+                    <div class="bg-brand-offWhite p-8 mb-6 relative overflow-hidden rounded-t-[100px]">
+                        <img src="https://images.unsplash.com/photo-1595348020949-87cdfbb44174?q=80&w=2070&auto=format&fit=crop" class="w-full h-64 object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-500">
+                         <button class="absolute top-4 right-4 bg-white p-2 rounded-full shadow-sm hover:text-brand-red hover:shadow-md transition-all opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="font-serif text-xl mb-1">Velvet Notebook</h3>
+                        <p class="text-brand-red font-medium">$35.00</p>
+                    </div>
+                </div>
+
+                <!-- Product 4 -->
+                <div class="group product-item">
+                    <div class="bg-brand-offWhite p-8 mb-6 relative overflow-hidden rounded-t-[100px]">
+                        <img src="https://images.unsplash.com/photo-1584305574647-0cc949a2bb9f?q=80&w=1974&auto=format&fit=crop" class="w-full h-64 object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-500">
+                         <button class="absolute top-4 right-4 bg-white p-2 rounded-full shadow-sm hover:text-brand-red hover:shadow-md transition-all opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="font-serif text-xl mb-1">Ceramic Mug</h3>
+                        <p class="text-brand-red font-medium">$18.00</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-20">
+                <a href="#" class="inline-block text-sm border-b border-gray-300 pb-1 hover:border-brand-red hover:text-brand-red transition-all">View Full Catalogue</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Simple Footer -->
+    <footer class="bg-brand-white border-t border-gray-100 pt-20 pb-10 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col items-center">
+            <h2 class="text-3xl font-serif font-bold text-brand-red mb-8">GIFT HOUSE</h2>
+            
+            <div class="flex flex-wrap justify-center gap-8 mb-12 text-sm text-gray-500 uppercase tracking-widest">
+                <a href="#" class="hover:text-brand-red">Shop</a>
+                <a href="#" class="hover:text-brand-red">About</a>
+                <a href="#" class="hover:text-brand-red">Journal</a>
+                <a href="#" class="hover:text-brand-red">Contact</a>
+            </div>
+
+            <div class="flex gap-6 mb-12">
+                <a href="#" class="text-gray-400 hover:text-brand-red"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                <a href="#" class="text-gray-400 hover:text-brand-red"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                <a href="#" class="text-gray-400 hover:text-brand-red"><i data-lucide="facebook" class="w-5 h-5"></i></a>
+            </div>
+
+            <p class="text-xs text-gray-400">© 2024 Gift House. Designed with Simplicity.</p>
+        </div>
+    </footer>
+
+    <!-- GSAP Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <script>
+        lucide.createIcons();
+        const apiKey = ""; // Gemini API Key will be injected by the environment
+
+        // --- UI Logic ---
+        function openAIModal() {
+            const modal = document.getElementById('ai-modal');
+            const backdrop = document.getElementById('ai-backdrop');
+            const panel = document.getElementById('ai-panel');
+
+            modal.classList.remove('hidden');
+            // Small delay for transition
+            setTimeout(() => {
+                backdrop.classList.remove('opacity-0');
+                panel.classList.remove('opacity-0', 'scale-95');
+                panel.classList.add('opacity-100', 'scale-100');
+            }, 10);
+        }
+
+        function closeAIModal() {
+            const modal = document.getElementById('ai-modal');
+            const backdrop = document.getElementById('ai-backdrop');
+            const panel = document.getElementById('ai-panel');
+
+            backdrop.classList.add('opacity-0');
+            panel.classList.remove('opacity-100', 'scale-100');
+            panel.classList.add('opacity-0', 'scale-95');
+
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function switchTab(tab) {
+            const finderBtn = document.getElementById('tab-finder');
+            const writerBtn = document.getElementById('tab-writer');
+            const finderView = document.getElementById('view-finder');
+            const writerView = document.getElementById('view-writer');
+
+            if (tab === 'finder') {
+                finderBtn.classList.add('text-brand-red', 'border-brand-red', 'bg-brand-offWhite');
+                finderBtn.classList.remove('text-gray-400', 'border-transparent');
+                writerBtn.classList.remove('text-brand-red', 'border-brand-red', 'bg-brand-offWhite');
+                writerBtn.classList.add('text-gray-400', 'border-transparent');
+                
+                finderView.classList.remove('hidden');
+                writerView.classList.add('hidden');
+            } else {
+                writerBtn.classList.add('text-brand-red', 'border-brand-red', 'bg-brand-offWhite');
+                writerBtn.classList.remove('text-gray-400', 'border-transparent');
+                finderBtn.classList.remove('text-brand-red', 'border-brand-red', 'bg-brand-offWhite');
+                finderBtn.classList.add('text-gray-400', 'border-transparent');
+
+                writerView.classList.remove('hidden');
+                finderView.classList.add('hidden');
+            }
+        }
+
+        function copyNote() {
+            const text = document.getElementById('writer-content').innerText;
+            navigator.clipboard.writeText(text);
+            const btn = document.querySelector('#result-writer button');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = `<i data-lucide="check" class="w-3 h-3"></i> Copied!`;
+            lucide.createIcons();
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                lucide.createIcons();
+            }, 2000);
+        }
+
+        // --- GEMINI API INTEGRATION ---
+        
+        async function callGemini(prompt) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            
+            const payload = {
+                contents: [{
+                    parts: [{ text: prompt }]
+                }]
+            };
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error('API Error');
+
+                const data = await response.json();
+                return data.candidates[0].content.parts[0].text;
+            } catch (error) {
+                console.error(error);
+                return "I'm having a little trouble connecting to my creative spirit right now. Please try again in a moment.";
+            }
+        }
+
+        async function generateGiftIdeas() {
+            const who = document.getElementById('finder-who').value;
+            const occasion = document.getElementById('finder-occasion').value;
+            const btn = document.getElementById('btn-finder');
+            const resultDiv = document.getElementById('result-finder');
+
+            if (!who || !occasion) return;
+
+            // Loading State
+            const originalBtnText = btn.innerHTML;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Curating...`;
+            lucide.createIcons();
+            btn.disabled = true;
+
+            const systemContext = `You are the expert curator for "GIFT HOUSE", a minimalist gift shop specializing in red and white aesthetics, ceramics, high-end scents, and velvet stationery. 
+            Suggest 3 distinct gift options for a recipient described as: "${who}" for the occasion: "${occasion}".
+            IMPORTANT:
+            1. Only suggest items that fit the "Red & White", minimalist, ceramic, scent, or paper themes.
+            2. Be elegant and concise.
+            3. Use bolding for the product names.
+            4. Format as a bulleted list.`;
+
+            const response = await callGemini(systemContext);
+            
+            // Display Result
+            resultDiv.innerHTML = marked.parse(response);
+            resultDiv.classList.remove('hidden');
+            
+            // Restore Button
+            btn.innerHTML = originalBtnText;
+            btn.disabled = false;
+            lucide.createIcons();
+        }
+
+        async function generateNote() {
+            const name = document.getElementById('writer-name').value;
+            const tone = document.getElementById('writer-tone').value;
+            const item = document.getElementById('writer-item').value;
+            const btn = document.getElementById('btn-writer');
+            const resultDiv = document.getElementById('result-writer');
+            const contentDiv = document.getElementById('writer-content');
+
+            if (!name) return;
+
+            // Loading State
+            const originalBtnText = btn.innerHTML;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Writing...`;
+            lucide.createIcons();
+            btn.disabled = true;
+
+            const prompt = `Write a ${tone} gift note for ${name}. 
+            ${item ? `The gift is: ${item}.` : ''} 
+            The note is from "GIFT HOUSE" (optional to mention). 
+            Keep it under 40 words. Make it sound heartfelt and elegant.`;
+
+            const response = await callGemini(prompt);
+
+            // Display Result
+            contentDiv.innerText = response;
+            resultDiv.classList.remove('hidden');
+
+            // Restore Button
+            btn.innerHTML = originalBtnText;
+            btn.disabled = false;
+            lucide.createIcons();
+        }
+
+
+        // --- GSAP & INIT ---
+        document.addEventListener("DOMContentLoaded", (event) => {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // 1. Loader
+            const tl = gsap.timeline();
+            tl.to("#loader-text", { opacity: 1, duration: 1, ease: "power2.inOut" })
+              .to("#loader-text", { opacity: 0, delay: 0.5, duration: 0.5 })
+              .to("#loader", { height: 0, duration: 1, ease: "power4.inOut" });
+
+            // 2. Hero Animations
+            tl.from(".hero-anim", {
+                y: 50,
+                opacity: 0,
+                duration: 1,
+                stagger: 0.1,
+                ease: "power3.out"
+            }, "-=0.5");
+
+            tl.from(".hero-img-anim", {
+                scale: 0.8,
+                opacity: 0,
+                duration: 1.5,
+                ease: "expo.out"
+            }, "-=1");
+
+            // 3. Navbar Scroll Effect (Updated for White/Transparent header)
+            const navbar = document.querySelector('#navbar');
+            const navLinks = navbar.querySelectorAll('a, button, i');
+            const navLogo = navbar.querySelector('a');
+
+            ScrollTrigger.create({
+                start: 'top -50',
+                end: 99999,
+                onEnter: () => {
+                    navbar.classList.add('bg-white/90', 'backdrop-blur-md', 'shadow-sm', 'text-brand-black');
+                    navbar.classList.remove('py-6', 'text-white');
+                    navbar.classList.add('py-4');
+                    
+                    // Force black text on scroll
+                    navLinks.forEach(el => el.classList.remove('text-white'));
+                    navLinks.forEach(el => el.classList.add('text-brand-black'));
+                    navLogo.classList.remove('text-white');
+                    navLogo.classList.add('text-brand-red');
+                },
+                onLeaveBack: () => {
+                    navbar.classList.remove('bg-white/90', 'backdrop-blur-md', 'shadow-sm', 'text-brand-black');
+                    navbar.classList.add('py-6', 'text-white');
+                    navbar.classList.remove('py-4');
+
+                    // Revert to white text
+                    navLinks.forEach(el => el.classList.remove('text-brand-black'));
+                    navLinks.forEach(el => el.classList.add('text-white'));
+                    navLogo.classList.remove('text-brand-red');
+                    navLogo.classList.add('text-white');
+                }
+            });
+
+            // 4. Arch Images Scroll Parallax
+            gsap.utils.toArray('.arch-img img').forEach((img) => {
+                gsap.to(img, {
+                    scrollTrigger: {
+                        trigger: img.parentElement,
+                        start: "top bottom",
+                        end: "bottom top",
+                        scrub: 1.5
+                    },
+                    scale: 1.15,
+                    ease: "none"
+                });
+            });
+
+            // 5. Product Reveal
+            gsap.from(".product-item", {
+                scrollTrigger: {
+                    trigger: "#bestsellers",
+                    start: "top 75%",
+                },
+                y: 50,
+                opacity: 0,
+                duration: 0.8,
+                stagger: 0.1,
+                ease: "power2.out"
+            });
+        });
+    </script>
+</body>
+</html>
